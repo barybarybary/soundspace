@@ -1,9 +1,17 @@
 // CreatePlaylistRequest.java
 package com.soundscape.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class CreatePlaylistRequest {
+    @NotBlank(message = "歌单标题不能为空")
+    @Size(max = 50, message = "歌单标题不能超过50个字符")
     private String title;
+
+    @Size(max = 200, message = "歌单描述不能超过200个字符")
     private String description;
+
     private String coverUrl;
     private String theme;
     private Boolean isPublic;

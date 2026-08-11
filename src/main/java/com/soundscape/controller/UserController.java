@@ -1,4 +1,5 @@
 package com.soundscape.controller;
+import jakarta.validation.Valid;
 
 import com.soundscape.dto.*;
 import com.soundscape.entry.User;
@@ -128,7 +129,7 @@ public class UserController {
     }
 
     @PostMapping("/verify-captcha")
-    public ResponseEntity<?> verifyCaptcha(@RequestBody CaptchaRequestDTO request) {
+    public ResponseEntity<?> verifyCaptcha(@RequestBody @Valid CaptchaRequestDTO request) {
         boolean valid = userService.validateCaptcha(request.getCaptcha(), request.getCaptchaKey());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", valid);
@@ -137,7 +138,7 @@ public class UserController {
 
     // ========== 注册/登录/邮件 ==========
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
+    public ResponseEntity<?> register(@RequestBody @Valid User user) {
         User registered = userService.registerUser(user);
         if (registered != null) {
             maskUserSensitiveInfo(registered);
@@ -148,7 +149,7 @@ public class UserController {
     }
 
     @PostMapping("/registerAdmin")
-    public ResponseEntity<?> registerAdmin(@RequestBody AdminRegisterRequestDTO request) {
+    public ResponseEntity<?> registerAdmin(@RequestBody @Valid AdminRegisterRequestDTO request) {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
@@ -163,7 +164,7 @@ public class UserController {
     }
 
     @PostMapping("/send-notification")
-    public ResponseEntity<?> sendNotification(@RequestBody SendNotificationRequestDTO request) {
+    public ResponseEntity<?> sendNotification(@RequestBody @Valid SendNotificationRequestDTO request) {
         boolean sent = userService.sendNotificationEmail(request.getEmail(), request.getSubject(), request.getContent());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", sent);
@@ -171,7 +172,7 @@ public class UserController {
     }
 
     @PostMapping("/verify")
-    public ResponseEntity<?> verify(@RequestBody VerificationRequestDTO request) {
+    public ResponseEntity<?> verify(@RequestBody @Valid VerificationRequestDTO request) {
         boolean verified = userService.verifyUser(request.getAccount(), request.getVerificationCode());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", verified);
@@ -179,7 +180,7 @@ public class UserController {
     }
 
     @PostMapping("/sendVerificationCode")
-    public ResponseEntity<?> sendVerificationCode(@RequestBody AccountRequestDTO request) {
+    public ResponseEntity<?> sendVerificationCode(@RequestBody @Valid AccountRequestDTO request) {
         boolean sent = userService.sendVerificationCode(request.getAccount());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", sent);
@@ -187,7 +188,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDTO loginRequest) {
+    public ResponseEntity<?> login(@RequestBody @Valid LoginRequestDTO loginRequest) {
         logger.info("Login attempt with account: {}", loginRequest.getAccount());
         Optional<User> userOpt = userService.loginUser(loginRequest.getAccount(), loginRequest.getPassword());
         Map<String, Object> response = new HashMap<>();
@@ -209,7 +210,7 @@ public class UserController {
     }
 
     @PostMapping("/admin/login")
-    public ResponseEntity<?> adminLogin(@RequestBody AdminLoginRequestDTO loginRequest) {
+    public ResponseEntity<?> adminLogin(@RequestBody @Valid AdminLoginRequestDTO loginRequest) {
         Optional<User> adminOpt = userService.adminLogin(loginRequest.getEmail(), loginRequest.getPassword());
         Map<String, Object> response = new HashMap<>();
         if (adminOpt.isPresent()) {
@@ -229,7 +230,7 @@ public class UserController {
 
     // ========== 用户类型申请/审核 ==========
     @PostMapping("/applyUserType")
-    public ResponseEntity<?> applyUserType(@RequestBody UserTypeApplyRequestDTO request) {
+    public ResponseEntity<?> applyUserType(@RequestBody @Valid UserTypeApplyRequestDTO request) {
         boolean applied = userService.applyUserType(request.getUserId(), request.getTargetUserType());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", applied);
@@ -237,7 +238,7 @@ public class UserController {
     }
 
     @PostMapping("/updateProfile")
-    public ResponseEntity<?> updateProfile(@RequestBody UserUpdateRequestDTO request) {
+    public ResponseEntity<?> updateProfile(@RequestBody @Valid UserUpdateRequestDTO request) {
         boolean updated = userService.updateUserProfile(
                 request.getUserId(),
                 request.getPhoneNumber(),
@@ -335,7 +336,7 @@ public class UserController {
     }
 
     @PostMapping("/approve")
-    public ResponseEntity<?> approveUser(@RequestBody ApproveRequestDTO request) {
+    public ResponseEntity<?> approveUser(@RequestBody @Valid ApproveRequestDTO request) {
         boolean approved = userService.approveUserApplication(request.getUserId(), request.getTypeApplyStatus(), request.getComment());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", approved);
@@ -343,7 +344,7 @@ public class UserController {
     }
 
     @PostMapping("/setUserType")
-    public ResponseEntity<?> setUserType(@RequestBody SetUserTypeRequestDTO request) {
+    public ResponseEntity<?> setUserType(@RequestBody @Valid SetUserTypeRequestDTO request) {
         if (!isValidUserType(request.getUserType())) {
             return ResponseEntity.badRequest().body("无效的用户类型");
         }
@@ -366,7 +367,7 @@ public class UserController {
 
     // ========== 忘记密码 ==========
     @PostMapping("/send-reset-password-code")
-    public ResponseEntity<?> sendResetPasswordCode(@RequestBody SendResetPasswordCodeWithCaptchaRequestDTO request) {
+    public ResponseEntity<?> sendResetPasswordCode(@RequestBody @Valid SendResetPasswordCodeWithCaptchaRequestDTO request) {
         boolean sent = userService.sendResetPasswordCode(request.getEmail(), request.getCaptcha(), request.getCaptchaKey());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", sent);
@@ -374,7 +375,7 @@ public class UserController {
     }
 
     @PostMapping("/verify-reset-password-code")
-    public ResponseEntity<?> verifyResetPasswordCode(@RequestBody VerificationRequestDTO request) {
+    public ResponseEntity<?> verifyResetPasswordCode(@RequestBody @Valid VerificationRequestDTO request) {
         boolean verified = userService.verifyResetPasswordCode(request.getAccount(), request.getVerificationCode());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", verified);
@@ -382,7 +383,7 @@ public class UserController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordWithCodeRequestDTO request) {
+    public ResponseEntity<?> resetPassword(@RequestBody @Valid ResetPasswordWithCodeRequestDTO request) {
         boolean reset = userService.resetPassword(request.getEmail(), request.getVerificationCode(), request.getNewPassword());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", reset);
@@ -390,7 +391,7 @@ public class UserController {
     }
 
     @PostMapping("/reset-password-with-token")
-    public ResponseEntity<?> resetPasswordWithToken(@RequestBody ResetPasswordWithTokenRequestDTO request) {
+    public ResponseEntity<?> resetPasswordWithToken(@RequestBody @Valid ResetPasswordWithTokenRequestDTO request) {
         boolean reset = userService.resetPasswordWithToken(request.getToken(), request.getNewPassword());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", reset);
@@ -398,7 +399,7 @@ public class UserController {
     }
 
     @PostMapping("/check-email-securely")
-    public ResponseEntity<?> checkEmailSecurely(@RequestBody AccountRequestDTO request) {
+    public ResponseEntity<?> checkEmailSecurely(@RequestBody @Valid AccountRequestDTO request) {
         boolean exists = userService.checkEmailExistsSecurely(request.getAccount());
         Map<String, Boolean> result = new HashMap<>();
         result.put("exists", exists);
@@ -407,7 +408,7 @@ public class UserController {
 
     // ========== 手机绑定 ==========
     @PostMapping("/send-phone-bind-code")
-    public ResponseEntity<?> sendPhoneBindVerificationCode(@RequestBody PhoneBindCodeRequestDTO request) {
+    public ResponseEntity<?> sendPhoneBindVerificationCode(@RequestBody @Valid PhoneBindCodeRequestDTO request) {
         boolean sent = userService.sendPhoneBindVerificationCode(request.getUserId(), request.getPhoneNumber());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", sent);
@@ -415,7 +416,7 @@ public class UserController {
     }
 
     @PostMapping("/verify-phone-bind-code")
-    public ResponseEntity<?> verifyPhoneBindCode(@RequestBody VerifyPhoneBindCodeRequestDTO request) {
+    public ResponseEntity<?> verifyPhoneBindCode(@RequestBody @Valid VerifyPhoneBindCodeRequestDTO request) {
         boolean verified = userService.verifyPhoneBindCode(request.getUserId(), request.getPhoneNumber(), request.getVerificationCode());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", verified);
@@ -423,7 +424,7 @@ public class UserController {
     }
 
     @PostMapping("/bind-phone")
-    public ResponseEntity<?> bindPhone(@RequestBody BindPhoneRequestDTO request) {
+    public ResponseEntity<?> bindPhone(@RequestBody @Valid BindPhoneRequestDTO request) {
         boolean bound = userService.bindPhoneNumber(request.getUserId(), request.getPhoneNumber(), request.getVerificationCode());
         Map<String, Boolean> result = new HashMap<>();
         result.put("success", bound);
@@ -432,7 +433,7 @@ public class UserController {
 
     // ========== 管理员重置密码 ==========
     @PostMapping("/admin/reset-password")
-    public ResponseEntity<?> adminResetPassword(@RequestBody AdminResetPasswordRequestDTO request) {
+    public ResponseEntity<?> adminResetPassword(@RequestBody @Valid AdminResetPasswordRequestDTO request) {
         // 实际项目中应验证当前操作者是否为管理员（例如从请求头 userId 中获取并校验）
         boolean reset = userService.adminResetPassword(request.getUserId(), request.getNewPassword());
         Map<String, Boolean> result = new HashMap<>();

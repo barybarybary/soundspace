@@ -1,4 +1,5 @@
 package com.soundscape.controller;
+import jakarta.validation.Valid;
 
 import com.soundscape.dto.CommentDTO;
 import com.soundscape.service.CommentService;
@@ -22,7 +23,7 @@ public class CommentController {
      */
     @PostMapping
     public ResponseEntity<?> createComment(
-            @RequestBody CommentDTO.CreateRequest request,
+            @RequestBody @Valid CommentDTO.CreateRequest request,
             @RequestHeader(value = "userid", required = false) Long userId) {
 
         System.out.println("收到评论创建请求，用户ID: " + userId);
@@ -425,7 +426,7 @@ public class CommentController {
      */
     @PostMapping("/batch")
     public ResponseEntity<?> getCommentsBatch(
-            @RequestBody List<Long> commentIds,
+            @RequestBody @Valid List<Long> commentIds,
             @RequestHeader(value = "userid", required = false) Long userId) {
 
         try {

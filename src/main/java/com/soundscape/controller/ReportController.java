@@ -1,4 +1,5 @@
 package com.soundscape.controller;
+import jakarta.validation.Valid;
 
 import com.soundscape.dto.ReportDTO;
 import com.soundscape.service.ReportService;
@@ -26,7 +27,7 @@ public class ReportController {
      */
     @PostMapping
     public ResponseEntity<?> createReport(
-            @RequestBody ReportDTO.CreateRequest request,
+            @RequestBody @Valid ReportDTO.CreateRequest request,
             @RequestHeader(value = "userid", required = false) Long userId) {
 
         System.out.println("📥 [用户举报] 收到举报请求");
@@ -71,7 +72,7 @@ public class ReportController {
     @PostMapping("/{reportId}/resolve")
     public ResponseEntity<?> resolveReport(
             @PathVariable Long reportId,
-            @RequestBody ReportDTO.ResolveRequest resolveRequest,
+            @RequestBody @Valid ReportDTO.ResolveRequest resolveRequest,
             @RequestHeader(value = "userid", required = false) Long adminId) {
 
         System.out.println("\n📥 [管理员接口] 收到处理举报请求");

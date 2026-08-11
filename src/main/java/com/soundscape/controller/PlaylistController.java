@@ -1,5 +1,6 @@
 // PlaylistController.java
 package com.soundscape.controller;
+import jakarta.validation.Valid;
 
 import com.soundscape.dto.*;
 import com.soundscape.service.PlaylistService;
@@ -22,7 +23,7 @@ public class PlaylistController {
      * 创建歌单
      */
     @PostMapping
-    public ResponseEntity<?> createPlaylist(@RequestBody CreatePlaylistRequest request,
+    public ResponseEntity<?> createPlaylist(@RequestBody @Valid CreatePlaylistRequest request,
                                             @RequestParam Long userId) {
         try {
             PlaylistDTO playlist = playlistService.createPlaylist(userId, request);
@@ -217,7 +218,7 @@ public class PlaylistController {
      */
     @PostMapping("/{playlistId}/songs/batch")
     public ResponseEntity<?> addSongsToPlaylist(@PathVariable Long playlistId,
-                                                @RequestBody List<Long> songIds,
+                                                @RequestBody @Valid List<Long> songIds,
                                                 @RequestParam Long userId) {
         try {
             playlistService.addSongsToPlaylist(playlistId, songIds, userId);
@@ -258,7 +259,7 @@ public class PlaylistController {
      */
     @PutMapping("/{playlistId}")
     public ResponseEntity<?> updatePlaylist(@PathVariable Long playlistId,
-                                            @RequestBody UpdatePlaylistRequest request,
+                                            @RequestBody @Valid UpdatePlaylistRequest request,
                                             @RequestParam Long userId) {
         try {
             PlaylistDTO playlist = playlistService.updatePlaylist(playlistId, request, userId);
@@ -316,7 +317,7 @@ public class PlaylistController {
      */
     @PutMapping("/{playlistId}/reorder")
     public ResponseEntity<?> reorderSongs(@PathVariable Long playlistId,
-                                          @RequestBody Map<Long, Integer> songOrders,
+                                          @RequestBody @Valid Map<Long, Integer> songOrders,
                                           @RequestParam Long userId) {
         try {
             playlistService.reorderSongs(playlistId, songOrders, userId);

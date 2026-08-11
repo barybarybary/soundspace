@@ -1,5 +1,6 @@
 package com.soundscape.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -45,7 +46,9 @@ public class PostDTO {
     // 创建请求
     @Data
     public static class CreateRequest {
+        @NotBlank(message = "帖子内容不能为空")
         private String content;
+
         private List<String> topics;      // 话题
         private String location;          // 位置
         private List<String> images;      // 图片

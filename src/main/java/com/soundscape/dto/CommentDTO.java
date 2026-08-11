@@ -1,6 +1,8 @@
 // CommentDTO.java
 package com.soundscape.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -36,9 +38,15 @@ public class CommentDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class CreateRequest {
+        @NotBlank(message = "评论内容不能为空")
         private String content;
+
+        @NotBlank(message = "评论目标类型不能为空")
         private String targetType; // song 或 post
+
+        @NotNull(message = "评论目标ID不能为空")
         private Long targetId;     // 对应songId或postId
+
         private Long parentId;     // 父评论ID，可为null
 
         @Override

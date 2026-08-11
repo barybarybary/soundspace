@@ -1,6 +1,8 @@
 package com.soundscape.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,9 +16,15 @@ public class ReportDTO {
     @Data
     @NoArgsConstructor
     public static class CreateRequest {
+        @NotBlank(message = "举报目标类型不能为空")
         private String targetType; // post, comment, user
+
+        @NotNull(message = "举报目标ID不能为空")
         private Long targetId;
+
+        @NotBlank(message = "举报类型不能为空")
         private String category;   // 举报类型：spam, violence, pornography, harassment, illegal, other
+
         private String reason;     // 当category为"other"时必填
 
         // 可选字段，用于前端传递额外信息

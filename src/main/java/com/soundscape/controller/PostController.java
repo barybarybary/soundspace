@@ -1,4 +1,5 @@
 package com.soundscape.controller;
+import jakarta.validation.Valid;
 
 import com.soundscape.dto.PostDTO;
 import com.soundscape.service.PostService;
@@ -26,7 +27,7 @@ public class PostController {
 
     @PostMapping
     public ResponseEntity<?> createPost(
-            @RequestBody PostDTO.CreateRequest request,
+            @RequestBody @Valid PostDTO.CreateRequest request,
             @RequestHeader(value = "userid", required = false) Long userId) {
 
         if (userId == null) {
