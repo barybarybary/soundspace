@@ -60,6 +60,18 @@ public interface FollowRepository extends JpaRepository<Follow, Long> {
             Long followerId, Long targetId, String targetType);
 
     /**
+     * 批量互关检查：这些 followerId 是否都关注了 userId（用于关注列表，避免 N+1）
+     */
+    @Query("SELECT f.followerId FROM Follow f WHERE f.targetId = :userId AND f.followerId IN :followerIds AND f.targetType = 'user'")
+    List<Long> findFollowerIdsFollowingUser(@Param("userId") Long userId, @Param("followerIds") List<Long> followerIds);
+
+    /**
+     * 批量互关检查：userId 关注了哪些 targetId（用于粉丝列表，避免 N+1）
+     */
+    @Query("SELECT f.targetId FROM Follow f WHERE f.followerId = :userId AND f.targetId IN :targetIds AND f.targetType = 'user'")
+    List<Long> findTargetIdsFollowedByUser(@Param("userId") Long userId, @Param("targetIds") List<Long> targetIds);
+
+    /**
      * 删除指定类型的关注关系
      */
     void deleteByFollowerIdAndTargetIdAndTargetType(

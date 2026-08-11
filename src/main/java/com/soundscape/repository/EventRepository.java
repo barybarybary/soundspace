@@ -62,28 +62,35 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
                                 Pageable pageable);
 
     // ============= 新增的随机查询方法 =============
+    // 统一用"随机 id 偏移"替代 ORDER BY RAND()，避免大表全表排序
 
-    // 随机查询指定数量的活动（使用原生SQL的RAND()函数）
-    @Query(value = "SELECT * FROM event WHERE status = 'selling' ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    // 随机查询指定数量的活动
+    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Event> findRandomEvents(@Param("limit") int limit);
 
     // 随机查询指定数量的活动（带分页）
-    @Query(value = "SELECT * FROM event WHERE status = 'selling' ORDER BY RAND()", nativeQuery = true)
+    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id", nativeQuery = true)
     Page<Event> findRandomEvents(Pageable pageable);
 
     // 随机查询指定类型和数量的活动
-    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND type = :type ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND type = :type AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Event> findRandomEventsByType(@Param("type") String type, @Param("limit") int limit);
 
     // 随机查询指定城市和数量的活动
-    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND city = :city ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND city = :city AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Event> findRandomEventsByCity(@Param("city") String city, @Param("limit") int limit);
 
     // 随机查询排除特定ID的活动
-    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND id NOT IN :excludeIds ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM event WHERE status = 'selling' AND id NOT IN :excludeIds AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Event> findRandomEventsExcluding(@Param("limit") int limit, @Param("excludeIds") List<Long> excludeIds);
 
     // 查找所有活动的随机子集（用于统计随机抽样）
-    @Query(value = "SELECT * FROM event ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM event WHERE id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM event))) ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Event> findAllRandom(@Param("limit") int limit);
 }

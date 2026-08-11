@@ -67,9 +67,11 @@ public class MusicService {
             }
 
             List<Song> songs = songRepository.findAllById(songIds);
-            for (Long songId : songIds) {
-                Long count = playRecordRepository.countBySongId(songId);
-                songPlayCountMap.put(songId, count != null ? count.intValue() : 1);
+
+            // 批量统计播放次数（一次 GROUP BY 查询替代逐歌曲 N 次查询）
+            List<Object[]> counts = playRecordRepository.countBySongIdIn(songIds);
+            for (Object[] row : counts) {
+                songPlayCountMap.put((Long) row[0], ((Number) row[1]).intValue());
             }
 
             Map<Long, Date> finalSongLatestPlayTime = songLatestPlayTime;
@@ -116,6 +118,19 @@ public class MusicService {
                                                      Map<Long, Date> songLatestPlayTime,
                                                      Map<Long, Integer> songPlayCountMap,
                                                      Long userId) {
+        // 批量查询用户已点赞的歌曲（一次查询替代逐歌曲 N 次查询）
+        Set<Long> likedSongIds = new HashSet<>();
+        if (userId != null && songs != null && !songs.isEmpty()) {
+            List<Long> songIdList = songs.stream()
+                    .filter(Objects::nonNull)
+                    .map(Song::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            if (!songIdList.isEmpty()) {
+                likedSongIds.addAll(likeRepository.findLikedSongIdsByUserId(userId, songIdList));
+            }
+        }
+
         List<RecentSongDTO> result = new ArrayList<>();
         for (Song song : songs) {
             if (song == null) continue;
@@ -138,11 +153,7 @@ public class MusicService {
             Integer playCount = songPlayCountMap.get(song.getId());
             dto.setPlayCount(playCount != null ? playCount.longValue() : 1L);
 
-            if (userId != null) {
-                dto.setLiked(likeRepository.existsByUserIdAndSongId(userId, song.getId()));
-            } else {
-                dto.setLiked(false);
-            }
+            dto.setLiked(likedSongIds.contains(song.getId()));
             result.add(dto);
         }
         return result;

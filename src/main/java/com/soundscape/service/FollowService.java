@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class FollowService {
@@ -299,6 +300,14 @@ public class FollowService {
             // 获取关注记录（只获取targetType="user"的记录）
             List<Follow> follows = followRepository.findByFollowerIdAndTargetType(userId, "user");
 
+            // 批量加载被关注用户 + 批量互关检查（修复 N+1）
+            List<Long> targetIds = follows.stream().map(Follow::getTargetId).distinct().collect(Collectors.toList());
+            Map<Long, User> userMap = targetIds.isEmpty() ? new HashMap<>()
+                    : userRepository.findAllById(targetIds).stream()
+                            .collect(Collectors.toMap(User::getId, u -> u));
+            Set<Long> mutualIds = new HashSet<>(targetIds.isEmpty() ? List.of()
+                    : followRepository.findFollowerIdsFollowingUser(userId, targetIds));
+
             // 构建返回数据
             List<Map<String, Object>> followingList = new ArrayList<>();
 
@@ -306,19 +315,15 @@ public class FollowService {
                 Map<String, Object> userInfo = new HashMap<>();
 
                 // 获取被关注者信息
-                Optional<User> followingUser = userRepository.findById(follow.getTargetId());
-                if (followingUser.isPresent()) {
-                    User user = followingUser.get();
+                User user = userMap.get(follow.getTargetId());
+                if (user != null) {
                     userInfo.put("id", user.getId());
                     userInfo.put("username", user.getUsername());
                     userInfo.put("avatarUrl", userService.ensureUserHasAvatar(user).getAvatarUrl());
                     userInfo.put("userType", user.getUserType());
                     userInfo.put("email", user.getEmail());
 
-                    // 检查是否互相关注
-                    boolean isMutual = followRepository.existsByFollowerIdAndTargetIdAndTargetType(
-                            user.getId(), userId, "user");
-                    userInfo.put("isMutual", isMutual);
+                    userInfo.put("isMutual", mutualIds.contains(user.getId()));
                 }
 
                 userInfo.put("followTime", follow.getCreated());
@@ -356,6 +361,14 @@ public class FollowService {
             // 获取粉丝记录（只获取targetType="user"的记录）
             List<Follow> followers = followRepository.findByTargetIdAndTargetType(userId, "user");
 
+            // 批量加载粉丝用户 + 批量互关检查（修复 N+1）
+            List<Long> followerIds = followers.stream().map(Follow::getFollowerId).distinct().collect(Collectors.toList());
+            Map<Long, User> userMap = followerIds.isEmpty() ? new HashMap<>()
+                    : userRepository.findAllById(followerIds).stream()
+                            .collect(Collectors.toMap(User::getId, u -> u));
+            Set<Long> followedByMe = new HashSet<>(followerIds.isEmpty() ? List.of()
+                    : followRepository.findTargetIdsFollowedByUser(userId, followerIds));
+
             // 构建返回数据
             List<Map<String, Object>> followerList = new ArrayList<>();
 
@@ -363,19 +376,15 @@ public class FollowService {
                 Map<String, Object> userInfo = new HashMap<>();
 
                 // 获取粉丝信息
-                Optional<User> followerUser = userRepository.findById(follow.getFollowerId());
-                if (followerUser.isPresent()) {
-                    User user = followerUser.get();
+                User user = userMap.get(follow.getFollowerId());
+                if (user != null) {
                     userInfo.put("id", user.getId());
                     userInfo.put("username", user.getUsername());
                     userInfo.put("avatarUrl", userService.ensureUserHasAvatar(user).getAvatarUrl());
                     userInfo.put("userType", user.getUserType());
                     userInfo.put("email", user.getEmail());
 
-                    // 检查是否互相关注
-                    boolean isMutual = followRepository.existsByFollowerIdAndTargetIdAndTargetType(
-                            userId, user.getId(), "user");
-                    userInfo.put("isMutual", isMutual);
+                    userInfo.put("isMutual", followedByMe.contains(user.getId()));
                 }
 
                 userInfo.put("followTime", follow.getCreated());
@@ -564,6 +573,12 @@ public class FollowService {
             // 获取话题关注记录
             List<Follow> follows = followRepository.findByFollowerIdAndTargetType(userId, "topic");
 
+            // 批量加载话题（修复 N+1）
+            List<Long> topicIds = follows.stream().map(Follow::getTargetId).distinct().collect(Collectors.toList());
+            Map<Long, Topic> topicMap = topicIds.isEmpty() ? new HashMap<>()
+                    : topicRepository.findAllById(topicIds).stream()
+                            .collect(Collectors.toMap(Topic::getId, t -> t));
+
             // 构建返回数据
             List<Map<String, Object>> topicList = new ArrayList<>();
 
@@ -573,9 +588,8 @@ public class FollowService {
                 topicInfo.put("followTime", follow.getCreated());
 
                 // 获取话题详情
-                Optional<Topic> topicOptional = topicRepository.findById(follow.getTargetId());
-                if (topicOptional.isPresent()) {
-                    Topic topic = topicOptional.get();
+                Topic topic = topicMap.get(follow.getTargetId());
+                if (topic != null) {
                     topicInfo.put("title", topic.getTitle());
                     topicInfo.put("description", topic.getDescription());
                     topicInfo.put("coverImage", topic.getCoverImage());
@@ -731,6 +745,12 @@ public class FollowService {
             // 获取活动关注记录
             List<Follow> follows = followRepository.findByFollowerIdAndTargetType(userId, "event");
 
+            // 批量加载活动（修复 N+1）
+            List<Long> eventIds = follows.stream().map(Follow::getTargetId).distinct().collect(Collectors.toList());
+            Map<Long, Event> eventMap = eventIds.isEmpty() ? new HashMap<>()
+                    : eventRepository.findAllById(eventIds).stream()
+                            .collect(Collectors.toMap(Event::getId, e -> e));
+
             // 构建返回数据
             List<Map<String, Object>> eventList = new ArrayList<>();
 
@@ -740,9 +760,8 @@ public class FollowService {
                 eventInfo.put("followTime", follow.getCreated());
 
                 // 获取活动详情
-                Optional<Event> eventOptional = eventRepository.findById(follow.getTargetId());
-                if (eventOptional.isPresent()) {
-                    Event event = eventOptional.get();
+                Event event = eventMap.get(follow.getTargetId());
+                if (event != null) {
                     eventInfo.put("title", event.getTitle());
                     eventInfo.put("artist", event.getArtist());
                     eventInfo.put("type", event.getType());

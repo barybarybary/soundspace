@@ -44,7 +44,10 @@ public interface SongRepository extends JpaRepository<Song, Long> {
 
     long countByIsActiveTrue();
 
-    @Query(value = "SELECT * FROM songs WHERE is_active = true ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    // 随机取歌：用"随机 id 偏移"替代 ORDER BY RAND()，避免大表全表排序
+    @Query(value = "SELECT * FROM songs WHERE is_active = true AND id >= " +
+            "(SELECT FLOOR(RAND() * (SELECT MAX(id) FROM songs))) " +
+            "ORDER BY id LIMIT :limit", nativeQuery = true)
     List<Song> findRandomSongs(@Param("limit") int limit);
 
     @Query("SELECT s FROM Song s WHERE s.isActive = true")
