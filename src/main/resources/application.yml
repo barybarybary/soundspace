@@ -1,0 +1,170 @@
+# ========== 基础配置（可提交）==========
+# 敏感值使用 ${ENV:} 占位符，真实密钥位于 application-local.yml（已 gitignore）
+spring:
+  application:
+    name: soundscape
+  profiles:
+    active: local
+
+  # ---------- 数据源 ----------
+  datasource:
+    url: jdbc:mysql://localhost:3306/soundscape?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+
+  # ---------- JPA ----------
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+    open-in-view: false
+
+  # ---------- Redis ----------
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+  # ---------- 邮件（密钥在 local）----------
+  mail:
+    host: smtp.163.com
+    protocol: smtp
+    port: 465
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_USERNAME:}
+    default-encoding: utf-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: true
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+
+  # ---------- 上传大小限制 ----------
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+    session:
+      timeout: 300m
+      cookie:
+        http-only: true
+        secure: false
+
+  # ---------- Jackson ----------
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+      indent_output: true
+
+server:
+  port: 8081
+  servlet:
+    context-path: /
+  tomcat:
+    connection-timeout: 30000
+    max-connections: 10000
+    max-threads: 200
+    min-spare-threads: 10
+    max-swallow-size: 500MB
+    max-http-form-post-size: 500MB
+
+# ---------- WebSocket ----------
+websocket:
+  endpoint: /ws-chat
+  heartbeat-interval: 10000
+  message-size-limit: 65536
+  send-buffer-size-limit: 524288
+
+# ---------- 聊天 ----------
+chat:
+  history:
+    retention-days: 30
+  unread:
+    reminder-threshold: 20
+  online:
+    timeout-seconds: 300
+  message:
+    max-length: 5000
+  share:
+    url-expire-seconds: 604800
+
+# ---------- 下载 ----------
+download:
+  url:
+    expire-time: 3600
+
+# ---------- 日志 ----------
+logging:
+  level:
+    com.soundscape: INFO
+  file:
+    name: logs/soundscape1.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ---------- 监控 ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+spring.output.ansi.enabled: ALWAYS
+
+# ---------- 阿里云 OSS（密钥在 local）----------
+aliyun:
+  oss:
+    endpoint: ${ALIYUN_OSS_ENDPOINT:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    bucket-name: ${ALIYUN_OSS_BUCKET_NAME:}
+    domain: ${ALIYUN_OSS_DOMAIN:}
+
+# ---------- 支付宝（密钥在 local）----------
+alipay:
+  appId: ${ALIPAY_APP_ID:}
+  gateway: ${ALIPAY_GATEWAY:https://openapi-sandbox.dl.alipaydev.com/gateway.do}
+  privateKey: ${ALIPAY_PRIVATE_KEY:}
+  alipayPublicKey: ${ALIPAY_PUBLIC_KEY:}
+  notifyUrl: ${ALIPAY_NOTIFY_URL:http://localhost:8080/api/alipay/notify}
+  returnUrl: ${ALIPAY_RETURN_URL:http://localhost:8080/api/alipay/return}
+  front-return-url: http://localhost:8080/payment-success
