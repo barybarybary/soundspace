@@ -14,6 +14,9 @@ public interface PlaylistSongRepository extends JpaRepository<PlaylistSong, Long
     // 根据歌单ID查找歌曲
     List<PlaylistSong> findByPlaylistIdOrderByOrderNumAsc(Long playlistId);
 
+    // 批量根据歌单ID查找歌曲（避免歌单列表 N+1 查询）
+    List<PlaylistSong> findByPlaylistIdInOrderByOrderNumAsc(List<Long> playlistIds);
+
     // 根据歌单ID和歌曲ID查找（单个）
     Optional<PlaylistSong> findByPlaylistIdAndSongId(Long playlistId, Long songId);
 

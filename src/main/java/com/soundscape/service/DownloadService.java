@@ -100,6 +100,16 @@ public class DownloadService {
     public Page<Map<String, Object>> getUserDownloadHistoryWithDetails(Long userId, int page, int size) {
         Page<Download> downloadPage = getUserDownloadHistory(userId, page, size);
 
+        // 批量查询歌曲（一次 findAllById 替代逐条 findById，修复 N+1）
+        List<Long> songIds = downloadPage.getContent().stream()
+                .map(Download::getSongId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        Map<Long, Song> songMap = songIds.isEmpty() ? new HashMap<>()
+                : songRepository.findAllById(songIds).stream()
+                        .collect(Collectors.toMap(Song::getId, s -> s));
+
         List<Map<String, Object>> result = downloadPage.getContent().stream().map(download -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", download.getId());
@@ -112,7 +122,7 @@ public class DownloadService {
             map.put("success", download.getSuccess());
 
             // 获取歌曲详情
-            Song song = songRepository.findById(download.getSongId()).orElse(null);
+            Song song = songMap.get(download.getSongId());
             if (song != null) {
                 map.put("songName", song.getSongName());
                 map.put("artist", song.getArtist());

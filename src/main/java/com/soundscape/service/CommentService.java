@@ -4,6 +4,7 @@ package com.soundscape.service;
 import com.soundscape.dto.CommentDTO;
 import com.soundscape.entry.CommunityPost;
 import com.soundscape.entry.User;
+import com.soundscape.repository.CommentLikeRepository;
 import com.soundscape.repository.CommunityPostRepository;
 import com.soundscape.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -32,6 +33,9 @@ public class CommentService {
 
     @Autowired
     private LikeService likeService;
+
+    @Autowired
+    private CommentLikeRepository commentLikeRepository;
 
     @Autowired
     private NotificationService notificationService;
@@ -191,22 +195,30 @@ public class CommentService {
 
         Map<Long, User> userMap = getUserMap(new ArrayList<>(userIds));
 
-        Map<Long, List<CommunityPost>> repliesMap = new HashMap<>();
-        for (Long commentId : commentIds) {
-            List<CommunityPost> replies = commentRepository.findRepliesByParentId(commentId);
-            repliesMap.put(commentId, replies);
-            for (CommunityPost reply : replies) {
-                userIds.add(reply.getUserId());
-            }
+        // 批量查回复（一次查询替代 N 次，修复 N+1）
+        List<CommunityPost> allReplies = commentRepository.findRepliesByParentIdIn(commentIds);
+        Map<Long, List<CommunityPost>> repliesMap = allReplies.stream()
+                .filter(r -> r.getParentId() != null)
+                .collect(Collectors.groupingBy(CommunityPost::getParentId));
+        for (CommunityPost reply : allReplies) {
+            userIds.add(reply.getUserId());
         }
 
         if (!userIds.isEmpty()) {
             userMap.putAll(getUserMap(new ArrayList<>(userIds)));
         }
 
+        // 批量查当前用户点赞状态（一次查询替代 N 次，修复 N+1）
+        List<Long> allCommentIds = new ArrayList<>(commentIds);
+        allCommentIds.addAll(allReplies.stream().map(CommunityPost::getId).collect(Collectors.toList()));
+        Set<Long> likedIds = new HashSet<>();
+        if (userId != null && userId > 0 && !allCommentIds.isEmpty()) {
+            likedIds.addAll(commentLikeRepository.findLikedCommentIdsInList(allCommentIds, userId));
+        }
+
         List<CommentDTO> commentDTOs = commentPage.getContent().stream()
                 .map(comment -> {
-                    CommentDTO dto = convertToDTO(comment, userId, userMap);
+                    CommentDTO dto = convertToDTO(comment, userId, userMap, likedIds);
 
                     // 设置目标类型和ID
                     if (comment.getSongId() != null) {
@@ -220,7 +232,7 @@ public class CommentService {
                     List<CommunityPost> replies = repliesMap.getOrDefault(comment.getId(), new ArrayList<>());
                     List<CommentDTO> replyDTOs = replies.stream()
                             .map(reply -> {
-                                CommentDTO replyDto = convertToDTO(reply, userId, userMap);
+                                CommentDTO replyDto = convertToDTO(reply, userId, userMap, likedIds);
                                 if (reply.getSongId() != null) {
                                     replyDto.setTargetType("song");
                                     replyDto.setTargetId(reply.getSongId());
@@ -377,6 +389,14 @@ public class CommentService {
      * 转换实体为DTO（带用户信息缓存）
      */
     private CommentDTO convertToDTO(CommunityPost comment, Long currentUserId, Map<Long, User> userMap) {
+        return convertToDTO(comment, currentUserId, userMap, null);
+    }
+
+    /**
+     * 转换实体为DTO（带用户信息缓存 + 批量点赞状态）
+     */
+    private CommentDTO convertToDTO(CommunityPost comment, Long currentUserId, Map<Long, User> userMap,
+                                    Set<Long> likedCommentIds) {
         CommentDTO dto = new CommentDTO();
         dto.setId(comment.getId());
         dto.setUserId(comment.getUserId());
@@ -400,8 +420,10 @@ public class CommentService {
             dto.setUserAvatar(getDefaultAvatarUrl(null));
         }
 
-        // 检查当前用户是否已点赞
-        if (currentUserId != null && currentUserId > 0) {
+        // 检查当前用户是否已点赞（批量场景直接用集合判断，避免逐条查询）
+        if (likedCommentIds != null) {
+            dto.setIsLiked(likedCommentIds.contains(comment.getId()));
+        } else if (currentUserId != null && currentUserId > 0) {
             dto.setIsLiked(likeService.hasLikedComment(comment.getId(), currentUserId));
         } else {
             dto.setIsLiked(false);

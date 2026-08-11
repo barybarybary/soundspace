@@ -321,6 +321,12 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, Lo
     List<CommunityPost> findRepliesByParentId(@Param("parentId") Long parentId);
 
     /**
+     * 批量查询回复（避免评论列表 N+1 查询）
+     */
+    @Query("SELECT cp FROM CommunityPost cp WHERE cp.parentId IN :parentIds AND cp.isDeleted = false ORDER BY cp.createdAt ASC")
+    List<CommunityPost> findRepliesByParentIdIn(@Param("parentIds") List<Long> parentIds);
+
+    /**
      * 根据父级评论ID分页查询回复
      */
     Page<CommunityPost> findByParentIdAndIsDeletedFalse(Long parentId, Pageable pageable);

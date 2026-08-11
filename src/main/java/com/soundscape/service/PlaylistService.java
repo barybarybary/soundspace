@@ -98,14 +98,7 @@ public class PlaylistService {
      */
     public List<PlaylistDTO> getMyPlaylists(Long userId) {
         List<Playlist> playlists = playlistRepository.findByUserId(userId);
-        return playlists.stream()
-                .map(playlist -> {
-                    PlaylistDTO dto = convertToBasicPlaylistDTO(playlist, userId);
-                    String duration = calculatePlaylistDuration(playlist.getId());
-                    dto.setDuration(duration);
-                    return dto;
-                })
-                .collect(Collectors.toList());
+        return enrichWithDuration(playlists, userId);
     }
 
     /**
@@ -114,15 +107,7 @@ public class PlaylistService {
     public List<PlaylistDTO> getPublicPlaylists(Long userId, int limit) {
         Pageable pageable = PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "playCount"));
         Page<Playlist> playlists = playlistRepository.findByIsPublicTrueOrderByPlayCountDesc(pageable);
-
-        return playlists.stream()
-                .map(playlist -> {
-                    PlaylistDTO dto = convertToBasicPlaylistDTO(playlist, userId);
-                    String duration = calculatePlaylistDuration(playlist.getId());
-                    dto.setDuration(duration);
-                    return dto;
-                })
-                .collect(Collectors.toList());
+        return enrichWithDuration(playlists.getContent(), userId);
     }
 
     /**
@@ -401,6 +386,47 @@ public class PlaylistService {
     }
 
     // ================== 原有私有方法 ==================
+
+    /**
+     * 批量计算歌单时长（一次查关联 + 一次查歌曲，替代逐歌单 N 次查询）
+     */
+    private List<PlaylistDTO> enrichWithDuration(List<Playlist> playlists, Long userId) {
+        if (playlists == null || playlists.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> playlistIds = playlists.stream().map(Playlist::getId).collect(Collectors.toList());
+
+        // 批量查歌单-歌曲关联
+        List<PlaylistSong> allPlaylistSongs = playlistSongRepository.findByPlaylistIdInOrderByOrderNumAsc(playlistIds);
+        Map<Long, List<PlaylistSong>> songsByPlaylist = allPlaylistSongs.stream()
+                .collect(Collectors.groupingBy(PlaylistSong::getPlaylistId));
+
+        // 批量查歌曲
+        List<Long> songIds = allPlaylistSongs.stream()
+                .map(PlaylistSong::getSongId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        Map<Long, Song> songMap = songIds.isEmpty() ? new HashMap<>()
+                : songRepository.findAllById(songIds).stream()
+                        .collect(Collectors.toMap(Song::getId, s -> s));
+
+        // 计算每个歌单时长
+        Map<Long, String> durationMap = new HashMap<>();
+        songsByPlaylist.forEach((pid, psList) -> {
+            List<Song> songs = psList.stream()
+                    .map(ps -> songMap.get(ps.getSongId()))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            durationMap.put(pid, calculateTotalDuration(songs));
+        });
+
+        return playlists.stream().map(playlist -> {
+            PlaylistDTO dto = convertToBasicPlaylistDTO(playlist, userId);
+            dto.setDuration(durationMap.getOrDefault(playlist.getId(), "0:00"));
+            return dto;
+        }).collect(Collectors.toList());
+    }
 
     private String calculatePlaylistDuration(Long playlistId) {
         List<PlaylistSong> playlistSongs = playlistSongRepository.findByPlaylistIdOrderByOrderNumAsc(playlistId);

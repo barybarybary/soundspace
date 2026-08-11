@@ -37,6 +37,10 @@ public interface PlayRecordRepository extends JpaRepository<PlayRecord, Long> {
     // 方法5：统计歌曲播放次数
     Long countBySongId(Long songId);
 
+    // 批量统计多首歌曲播放次数（避免逐歌曲 N+1 查询）
+    @Query("SELECT pr.songId, COUNT(pr) FROM PlayRecord pr WHERE pr.songId IN :songIds GROUP BY pr.songId")
+    List<Object[]> countBySongIdIn(@Param("songIds") List<Long> songIds);
+
     void deleteBySongId(Long songId);
 
     // 方法6：获取用户播放最多的歌曲（简化版）
