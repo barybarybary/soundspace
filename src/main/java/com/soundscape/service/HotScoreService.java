@@ -1,6 +1,7 @@
 // HotScoreService.java - 支持多种内容类型的管理（已添加 audio 类型支持）
 package com.soundscape.service;
 
+import com.soundscape.config.HotScoreProperties;
 import com.soundscape.dto.PostDTO;
 import com.soundscape.entry.CommunityPost;
 import com.soundscape.entry.User;
@@ -51,6 +52,9 @@ public class HotScoreService {
     @Autowired
     @Lazy
     private PostService postService;
+
+    @Autowired
+    private HotScoreProperties hotScoreProperties;
 
     /**
      * 获取热门帖子列表（按热度值排序）- 社区页面使用
@@ -240,9 +244,11 @@ public class HotScoreService {
                     postRepository.updateHotScore(post.getId(), autoScore, LocalDateTime.now());
                     updatedCount++;
 
-                    if (autoScore >= 300 && !Boolean.TRUE.equals(post.getIsRecommended())) {
+                    if (autoScore >= hotScoreProperties.getRecommendThreshold()
+                            && !Boolean.TRUE.equals(post.getIsRecommended())) {
                         postRepository.updateRecommendStatus(post.getId(), true,
-                                "系统自动推荐：热度值超过300", autoScore, LocalDateTime.now());
+                                "系统自动推荐：热度值超过" + hotScoreProperties.getRecommendThreshold(),
+                                autoScore, LocalDateTime.now());
                     }
                 }
             } catch (Exception e) {
@@ -254,32 +260,32 @@ public class HotScoreService {
     }
 
     /**
-     * 计算内容的自动热度值（算法不变）
+     * 计算内容的自动热度值。
+     *
+     * 算法：加权互动量 × 时间衰减（权重/衰减参数均可配置，见 HotScoreProperties）
+     * 加权互动 = 点赞*W1 + 评论*W2 + 分享*W3 + 浏览*W4 + 推荐加成
+     * 时间衰减 = max(decayFloor, 1 - 发布小时数 / decayHours)
      */
     private int calculateAutoHotScore(CommunityPost post) {
-        final int LIKE_WEIGHT = 10;
-        final int COMMENT_WEIGHT = 8;
-        final int SHARE_WEIGHT = 5;
-        final int VIEW_WEIGHT = 1;
-        final int RECOMMEND_BONUS = 100;
-
         long hoursSinceCreated = Duration.between(post.getCreatedAt(), LocalDateTime.now()).toHours();
-        double timeDecay = Math.max(0.1, 1.0 - (hoursSinceCreated / 168.0));
+        double timeDecay = Math.max(hotScoreProperties.getDecayFloor(),
+                1.0 - (hoursSinceCreated / hotScoreProperties.getDecayHours()));
 
-        int baseScore =
-                (post.getLikeCount() != null ? post.getLikeCount() : 0) * LIKE_WEIGHT +
-                        (post.getCommentCount() != null ? post.getCommentCount() : 0) * COMMENT_WEIGHT +
-                        (post.getShareCount() != null ? post.getShareCount() : 0) * SHARE_WEIGHT +
-                        (post.getViewCount() != null ? post.getViewCount() : 0) * VIEW_WEIGHT;
+        double baseScore =
+                (post.getLikeCount() != null ? post.getLikeCount() : 0) * hotScoreProperties.getLikeWeight() +
+                        (post.getCommentCount() != null ? post.getCommentCount() : 0) * hotScoreProperties.getCommentWeight() +
+                        (post.getShareCount() != null ? post.getShareCount() : 0) * hotScoreProperties.getShareWeight() +
+                        (post.getViewCount() != null ? post.getViewCount() : 0) * hotScoreProperties.getViewWeight();
 
-        int recommendBonus = Boolean.TRUE.equals(post.getIsRecommended()) ? RECOMMEND_BONUS : 0;
+        double recommendBonus = Boolean.TRUE.equals(post.getIsRecommended())
+                ? hotScoreProperties.getRecommendBonus() : 0;
 
-        int finalScore = (int) ((baseScore + recommendBonus) * timeDecay);
+        double finalScore = (baseScore + recommendBonus) * timeDecay;
 
         logger.debug("内容ID {} 热度计算: 基础分={}, 推荐加成={}, 时间衰减={}, 最终分={}",
-                post.getId(), baseScore, recommendBonus, timeDecay, finalScore);
+                post.getId(), baseScore, recommendBonus, timeDecay, (int) finalScore);
 
-        return Math.max(0, finalScore);
+        return Math.max(0, (int) finalScore);
     }
 
     /**

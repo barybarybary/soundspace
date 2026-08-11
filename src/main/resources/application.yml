@@ -125,6 +125,17 @@ download:
   url:
     expire-time: 3600
 
+# ---------- 热度算法参数（运营可调，无需改代码）----------
+hotscore:
+  like-weight: 10        # 点赞权重
+  comment-weight: 8      # 评论权重
+  share-weight: 5        # 分享权重
+  view-weight: 1         # 浏览权重
+  recommend-bonus: 100   # 推荐加成
+  decay-hours: 168       # 时间衰减窗口（小时，7天）
+  decay-floor: 0.1       # 衰减下限，防止归零
+  recommend-threshold: 300  # 自动推荐阈值
+
 # ---------- 日志 ----------
 logging:
   level:
