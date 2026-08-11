@@ -2,7 +2,6 @@ package com.itheima.soundscape1.dto;
 
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,18 +22,12 @@ public class PostDTO {
     private Boolean isLiked;
 
     // ===== 新增字段：帖子类型 =====
-    private String type;          // post, audio, product, video等
+    private String type;          // post, audio 等
 
     // ===== 原有字段 =====
     private List<String> topics;
     private String location;
-    private Long sharedProductId;
     private List<String> images;
-
-    // ===== 新增商品字段 =====
-    private String sharedProductName;
-    private BigDecimal sharedProductPrice;
-    private String sharedProductCover;
 
     // ===== 热度管理字段 =====
     private Integer viewCount;
@@ -55,9 +48,8 @@ public class PostDTO {
         private String content;
         private List<String> topics;      // 话题
         private String location;          // 位置
-        private Long sharedProductId;     // 商品ID
         private List<String> images;      // 图片
-        private Long songId;              // 歌曲ID（新增）
+        private Long songId;              // 歌曲ID
     }
 
     // 响应包装类

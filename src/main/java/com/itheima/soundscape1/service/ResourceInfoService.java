@@ -25,9 +25,6 @@ public class ResourceInfoService {
     private TopicService topicService;
 
     @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
     private PlaylistRepository playlistRepository;
 
     /**
@@ -50,8 +47,6 @@ public class ResourceInfoService {
                 return getEventInfo(resourceId);
             case "topic":
                 return getTopicInfo(resourceId);
-            case "product":
-                return getProductInfo(resourceId);
             case "playlist":
                 return getPlaylistInfo(resourceId);
             default:
@@ -234,30 +229,6 @@ public class ResourceInfoService {
 
         // 如果失败，返回模拟数据
         return createMockTopicInfo(topicId);
-    }
-
-    /**
-     * 获取商品信息
-     */
-    private ResourceInfo getProductInfo(Long productId) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("商品不存在: " + productId));
-
-        ResourceInfo info = new ResourceInfo();
-        info.setType("product");
-        info.setId(product.getId());
-        info.setTitle(product.getName());
-        info.setContent(product.getDescription());
-        info.setCoverUrl(product.getCover());
-        info.setPrice(product.getPrice());
-        info.setCreateTime(product.getCreatedAt());
-
-        if (product.getMerchantId() != null) {
-            info.setAuthorId(product.getMerchantId().toString());
-            info.setAuthorName("");
-        }
-
-        return info;
     }
 
     /**

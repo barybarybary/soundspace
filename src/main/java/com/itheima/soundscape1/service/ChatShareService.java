@@ -4,11 +4,9 @@ import com.itheima.soundscape1.dto.*;
 import com.itheima.soundscape1.entry.CommunityPost;
 import com.itheima.soundscape1.entry.User;
 import com.itheima.soundscape1.entry.Song;
-import com.itheima.soundscape1.entry.Product;
 import com.itheima.soundscape1.repository.CommunityPostRepository;
 import com.itheima.soundscape1.repository.UserRepository;
 import com.itheima.soundscape1.repository.SongRepository;
-import com.itheima.soundscape1.repository.ProductRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.temporal.WeekFields;
 import org.slf4j.Logger;
@@ -36,9 +34,6 @@ public class ChatShareService {
 
     @Autowired
     private SongRepository songRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
 
     @Autowired
     private ResourceInfoService resourceInfoService;
@@ -347,9 +342,6 @@ public class ChatShareService {
             case "topic":
                 logger.warn("话题分享计数更新功能未实现");
                 break;
-            case "product":
-                logger.info("商品分享计数更新（暂未实现），商品ID：{}", resourceId);
-                break;
             case "playlist":
                 logger.info("歌单分享不统计分享次数，歌单ID：{}", resourceId);
                 break;
@@ -402,9 +394,6 @@ public class ChatShareService {
                 break;
             case "topic":
                 baseMessage = String.format("%s 分享了一个话题：%s", userName, resource.getTitle());
-                break;
-            case "product":
-                baseMessage = String.format("%s 分享了一个商品：%s ￥%s", userName, resource.getTitle(), resource.getPrice());
                 break;
             case "playlist":
                 baseMessage = String.format("%s 分享了一个歌单：%s", userName, resource.getTitle());
@@ -474,7 +463,6 @@ public class ChatShareService {
             case "song": return "/songs/" + resourceInfo.getId();
             case "event": return "/events/" + resourceInfo.getId();
             case "topic": return "/topics/" + resourceInfo.getId();
-            case "product": return "/products/" + resourceInfo.getId();
             case "playlist": return "/playlist/" + resourceInfo.getId();
             default: return "/";
         }
@@ -500,11 +488,6 @@ public class ChatShareService {
             case "topic":
                 previewData.put("tag", resourceInfo.getTag());
                 previewData.put("postCount", resourceInfo.getPostCount());
-                break;
-            case "product":
-                previewData.put("price", resourceInfo.getPrice());
-                previewData.put("authorId", resourceInfo.getAuthorId());
-                previewData.put("authorName", resourceInfo.getAuthorName());
                 break;
             case "playlist":
                 if (resourceInfo.getExtraInfo() != null && resourceInfo.getExtraInfo().containsKey("songCount")) {

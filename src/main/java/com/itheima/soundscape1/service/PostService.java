@@ -2,11 +2,9 @@ package com.itheima.soundscape1.service;
 
 import com.itheima.soundscape1.dto.PostDTO;
 import com.itheima.soundscape1.entry.CommunityPost;
-import com.itheima.soundscape1.entry.Product;
 import com.itheima.soundscape1.entry.Song;
 import com.itheima.soundscape1.entry.User;
 import com.itheima.soundscape1.repository.CommunityPostRepository;
-import com.itheima.soundscape1.repository.ProductRepository;
 import com.itheima.soundscape1.repository.SongRepository;
 import com.itheima.soundscape1.repository.UserRepository;
 import org.slf4j.Logger;
@@ -49,18 +47,14 @@ public class PostService {
     @Autowired
     private SongRepository songRepository;
 
-    @Autowired
-    private ProductRepository productRepository;
-
     // ========== 核心帖子业务方法 ==========
 
     @Transactional
     public PostDTO createPost(PostDTO.CreateRequest request, Long userId) {
-        logger.info("创建帖子，用户ID: {}, 内容长度: {}, 关联歌曲ID: {}, 关联商品ID: {}",
+        logger.info("创建帖子，用户ID: {}, 内容长度: {}, 关联歌曲ID: {}",
                 userId,
                 request.getContent() != null ? request.getContent().length() : 0,
-                request.getSongId(),
-                request.getSharedProductId());
+                request.getSongId());
 
         if (request.getContent() == null || request.getContent().trim().isEmpty()) {
             throw new IllegalArgumentException("帖子内容不能为空");
@@ -70,11 +64,9 @@ public class PostService {
         post.setUserId(userId);
         post.setContent(request.getContent().trim());
 
-        // ===== 修改点：根据关联资源设置type =====
+        // ===== 根据关联资源设置type =====
         if (request.getSongId() != null) {
             post.setType("audio");          // 关联歌曲的动态
-        } else if (request.getSharedProductId() != null) {
-            post.setType("product");        // 关联商品的动态
         } else {
             post.setType("post");            // 普通动态
         }
@@ -85,10 +77,7 @@ public class PostService {
         if (request.getLocation() != null && !request.getLocation().trim().isEmpty()) {
             post.setLocation(request.getLocation().trim());
         }
-        if (request.getSharedProductId() != null) {
-            post.setSharedProductId(request.getSharedProductId());
-        }
-        // ========== 新增：设置关联歌曲 ==========
+        // ===== 设置关联歌曲 =====
         if (request.getSongId() != null) {
             post.setSongId(request.getSongId());
         }
@@ -288,20 +277,8 @@ public class PostService {
         }
         dto.setLocation(post.getLocation());
 
-        // ===== 关键修改：设置 sharedProductId =====
-        dto.setSharedProductId(post.getSharedProductId());
-
         if (post.getImages() != null && !post.getImages().isEmpty()) {
             dto.setImages(Arrays.asList(post.getImages().split(",")));
-        }
-
-        // 填充商品详细信息
-        if (post.getSharedProductId() != null) {
-            productRepository.findById(post.getSharedProductId()).ifPresent(product -> {
-                dto.setSharedProductName(product.getName());
-                dto.setSharedProductPrice(product.getPrice());
-                dto.setSharedProductCover(product.getCover());
-            });
         }
 
         // 填充歌曲信息

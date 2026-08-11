@@ -73,9 +73,6 @@ public class CommunityPost {
     @Column(name = "location", length = 100)
     private String location;
 
-    @Column(name = "shared_product_id")
-    private Long sharedProductId;
-
     @Column(name = "images", columnDefinition = "TEXT")
     private String images; // 用逗号分隔的图片URL
     // =====================
