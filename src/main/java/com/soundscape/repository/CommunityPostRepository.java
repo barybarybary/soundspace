@@ -123,6 +123,19 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, Lo
     List<CommunityPost> findByTypeInAndCreatedAtGreaterThanEqual(List<String> types, LocalDateTime createdAt);
 
     /**
+     * 查询需要重算热度的"过期"帖子：从未算过（hotUpdatedAt IS NULL）或上次更新超过指定时长。
+     * 相比按创建时间过滤，能覆盖老帖，避免老帖霸榜。
+     *
+     * @param types 允许的内容类型列表
+     * @param staleBefore 热度计算过期阈值（早于该时间视为过期）
+     * @return 过期内容列表
+     */
+    @Query("SELECT cp FROM CommunityPost cp WHERE cp.type IN :types AND " +
+            "(cp.hotUpdatedAt IS NULL OR cp.hotUpdatedAt < :staleBefore)")
+    List<CommunityPost> findStalePostsByTypes(@Param("types") List<String> types,
+                                              @Param("staleBefore") LocalDateTime staleBefore);
+
+    /**
      * 更新热度值
      */
     @Modifying

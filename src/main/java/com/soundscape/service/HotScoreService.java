@@ -218,45 +218,32 @@ public class HotScoreService {
     public void autoCalculateHotScores() {
         logger.info("开始自动计算热度值");
 
-        // 获取最近7天的允许管理的内容
-        LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
-        List<CommunityPost> recentPosts = postRepository.findByTypeInAndCreatedAtGreaterThanEqual(
-                ALLOWED_CONTENT_TYPES, sevenDaysAgo);
+        // 只查"过期"的帖子（从未算过 hotUpdatedAt IS NULL，或上次更新超过 24h）。
+        // 相比原实现按"创建时间近7天"过滤，老帖也会被重算，解决老帖霸榜问题。
+        LocalDateTime staleBefore = LocalDateTime.now().minusHours(24);
+        List<CommunityPost> stalePosts = postRepository.findStalePostsByTypes(
+                ALLOWED_CONTENT_TYPES, staleBefore);
 
         int updatedCount = 0;
 
-        for (CommunityPost post : recentPosts) {
+        for (CommunityPost post : stalePosts) {
             try {
                 int autoScore = calculateAutoHotScore(post);
+                postRepository.updateHotScore(post.getId(), autoScore, LocalDateTime.now());
+                updatedCount++;
 
-                boolean shouldUpdate = false;
-
-                if (post.getHotUpdatedAt() == null) {
-                    shouldUpdate = true;
-                } else {
-                    long hoursSinceLastUpdate = Duration.between(post.getHotUpdatedAt(), LocalDateTime.now()).toHours();
-                    if (hoursSinceLastUpdate > 24 || autoScore > post.getHotScore()) {
-                        shouldUpdate = true;
-                    }
-                }
-
-                if (shouldUpdate) {
-                    postRepository.updateHotScore(post.getId(), autoScore, LocalDateTime.now());
-                    updatedCount++;
-
-                    if (autoScore >= hotScoreProperties.getRecommendThreshold()
-                            && !Boolean.TRUE.equals(post.getIsRecommended())) {
-                        postRepository.updateRecommendStatus(post.getId(), true,
-                                "系统自动推荐：热度值超过" + hotScoreProperties.getRecommendThreshold(),
-                                autoScore, LocalDateTime.now());
-                    }
+                if (autoScore >= hotScoreProperties.getRecommendThreshold()
+                        && !Boolean.TRUE.equals(post.getIsRecommended())) {
+                    postRepository.updateRecommendStatus(post.getId(), true,
+                            "系统自动推荐：热度值超过" + hotScoreProperties.getRecommendThreshold(),
+                            autoScore, LocalDateTime.now());
                 }
             } catch (Exception e) {
                 logger.error("计算热度失败，ID: {}", post.getId(), e);
             }
         }
 
-        logger.info("自动计算热度值完成，处理内容数: {}, 更新数: {}", recentPosts.size(), updatedCount);
+        logger.info("自动计算热度值完成，处理内容数: {}, 更新数: {}", stalePosts.size(), updatedCount);
     }
 
     /**
