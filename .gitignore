@@ -38,3 +38,6 @@ src/main/resources/application.properties
 src/main/resources/application-*.properties
 src/main/resources/application-local.yml
 .env
+
+# 过期构建日志
+tree.txt
