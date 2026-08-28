@@ -39,5 +39,12 @@ src/main/resources/application-*.properties
 src/main/resources/application-local.yml
 .env
 
+### 内部实现计划（不入公开仓库） ###
+docs/superpowers/
+
+### 个人简历文档（不入公开仓库） ###
+docs/简历*.md
+docs/简洁*.md
+
 # 过期构建日志
 tree.txt

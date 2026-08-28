@@ -2,7 +2,7 @@
 
 一个基于 Spring Boot 3 的音乐社区全栈项目：**听歌、歌单、实时聊天、社区发帖、数据可视化**一体化的音乐平台。
 
-> 前端项目：[soundscape](https://github.com/)（Vue 2 + Element UI + ECharts）
+> 前端项目：soundscape（Vue 2 + Element UI + ECharts，另仓维护）
 
 ## ✨ 核心功能
 
@@ -13,11 +13,11 @@
 | 💬 **实时聊天** | WebSocket 一对一/群聊、在线状态、消息分享、历史记录（Redis）、@ 提醒 |
 | 📊 **后台分析** | 播放趋势、歌曲数据分析、用户交互统计、管理端看板（ECharts 可视化） |
 | 🔐 **用户体系** | 注册/登录/验证码/邮箱找回密码/手机绑定、普通用户/音乐人/管理员多角色 |
-| ☁️ **基础设施** | 阿里云 OSS 文件存储、Redis 缓存、短信/邮件通知 |
+| ☁️ **基础设施** | 阿里云 OSS 文件存储、Redis 缓存、邮件通知 |
 
 ## 🛠️ 技术栈
 
-**后端**：Java 17 · Spring Boot 3.4.4 · Spring Data JPA · MySQL · Redis · WebSocket(STOMP) · 阿里云 OSS · 阿里云短信 · Kaptcha 验证码 · springdoc-openapi
+**后端**：Java 17 · Spring Boot 3.4.4 · Spring Data JPA · MySQL · Redis · WebSocket(STOMP) · 阿里云 OSS · Kaptcha 验证码 · springdoc-openapi
 
 **前端**：Vue 2.6 · Element UI · Vuex · Vue Router · Tailwind CSS · ECharts · STOMP WebSocket
 

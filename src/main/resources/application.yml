@@ -169,13 +169,3 @@ aliyun:
     access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
     bucket-name: ${ALIYUN_OSS_BUCKET_NAME:}
     domain: ${ALIYUN_OSS_DOMAIN:}
-
-# ---------- 支付宝（密钥在 local）----------
-alipay:
-  appId: ${ALIPAY_APP_ID:}
-  gateway: ${ALIPAY_GATEWAY:https://openapi-sandbox.dl.alipaydev.com/gateway.do}
-  privateKey: ${ALIPAY_PRIVATE_KEY:}
-  alipayPublicKey: ${ALIPAY_PUBLIC_KEY:}
-  notifyUrl: ${ALIPAY_NOTIFY_URL:http://localhost:8080/api/alipay/notify}
-  returnUrl: ${ALIPAY_RETURN_URL:http://localhost:8080/api/alipay/return}
-  front-return-url: http://localhost:8080/payment-success
