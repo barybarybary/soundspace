@@ -1,0 +1,209 @@
+/* 主题颜色变量定义 */
+:root {
+    /* 核心配色盘 - 新的蓝色系方案 */
+    --color-bg-primary: #F0F4F8;
+    --color-primary: #3B82F6;
+    --color-primary-dark: #2563EB;
+    --color-primary-light: #60A5FA;
+    --color-success: #10B981;
+    --color-warning: #F59E0B;
+    --color-error: #EF4444;
+    --color-accent: #8B5CF6;
+    --color-text-primary: #1E293B;
+    --color-text-secondary: #64748B;
+    --color-text-tertiary: #94A3B8;
+    --color-text-disabled: #CBD5E1;
+    --color-border: #E2E8F0;
+    --color-border-light: #F1F5F9;
+    --color-background: #F0F4F8;
+    --color-background-secondary: #FFFFFF;
+    --color-background-light: #F8FAFC;
+    --color-background-tertiary: #E2E8F0;
+    --color-text-on-primary: #FFFFFF;
+
+    /* 玻璃态效果变量 */
+    --glass-blur: 10px;
+    --glass-opacity: 0.8;
+    --glass-bg-light: rgba(240, 244, 248, 0.8);
+    --glass-bg-white: rgba(255, 255, 255, 0.9);
+    --glass-bg-white-light: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+    /* 渐变变量 */
+    --gradient-primary: linear-gradient(135deg, #3B82F6, #60A5FA);
+    --gradient-secondary: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(96, 165, 250, 0.2));
+    --gradient-card: linear-gradient(135deg, var(--glass-bg-white), var(--glass-bg-white-light));
+
+    /* 过渡动画变量 */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* 通用按钮样式 */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    outline: none;
+}
+
+/* 主要按钮 */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 次要按钮 */
+.btn-secondary {
+    background: var(--gradient-secondary);
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, rgba(168, 216, 234, 0.4), rgba(170, 150, 218, 0.3));
+}
+
+/* 情感按钮 */
+.btn-emotion {
+    background: none;
+    border: none;
+    color: var(--color-text-disabled);
+    font-size: 16px;
+    padding: 8px;
+}
+
+.btn-emotion.active {
+    color: var(--color-warning);
+    transform: scale(1.1);
+}
+
+/* 成功按钮 */
+.btn-success {
+    background-color: var(--color-success);
+    color: var(--color-white);
+}
+
+.btn-success:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+/* 导航栏样式 */
+.glass-nav {
+    background: var(--glass-bg-light);
+    backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.nav-item {
+    color: var(--color-text-secondary);
+    transition: color 0.3s ease;
+}
+
+.nav-item.active {
+    color: var(--color-primary);
+}
+
+.nav-indicator {
+    background-color: var(--color-primary);
+}
+
+/* 卡片样式 */
+.glass-card {
+    background: var(--gradient-card);
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: var(--glass-shadow);
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* 表单样式 */
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-white);
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.2);
+    outline: none;
+}
+
+/* 标签样式 */
+.tag {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tag-promotion {
+    background-color: var(--color-warning);
+    color: var(--color-white);
+}
+
+.tag-new {
+    background-color: var(--color-success);
+    color: var(--color-white);
+}
+
+/* 进度条样式 */
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .glass-card {
+        padding: 16px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+}

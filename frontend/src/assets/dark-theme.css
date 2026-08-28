@@ -1,0 +1,530 @@
+/* 深色模式主题样式 */
+.dark-mode {
+  /* 核心配色 - 深色主题 */
+  --color-bg-primary: #2C3E50;
+  --color-primary: #6C5CE7;
+  --color-primary-dark: #5649C4;
+  --color-success: #00B894;
+  --color-warning: #FD79A8;
+  --color-error: #FF6B6B;
+  --color-text-primary: #ECF0F1;
+  --color-text-secondary: #BDC3C7;
+  --color-text-disabled: #95A5A6;
+  --color-border: #34495E;
+  --color-white: #34495E;
+
+  /* 玻璃态效果变量 - 深色版本 */
+  --glass-blur: 10px;
+  --glass-bg-light: rgba(52, 73, 94, 0.8);
+  --glass-bg-white: rgba(52, 73, 94, 0.9);
+  --glass-bg-white-light: rgba(52, 73, 94, 0.6);
+  --glass-border: rgba(149, 165, 166, 0.2);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+  /* 渐变变量 - 深色版本 */
+  --gradient-primary: linear-gradient(135deg, #A8D8EA, #AA96DA);
+  --gradient-secondary: linear-gradient(135deg, rgba(168, 216, 234, 0.2), rgba(170, 150, 218, 0.15));
+  --gradient-card: linear-gradient(135deg, var(--glass-bg-white), var(--glass-bg-white-light));
+}
+
+/* 深色模式下的导航栏样式 */
+.dark-mode .glass-nav {
+  background: var(--glass-bg-light);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.dark-mode .nav-item {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .nav-item.active {
+  color: var(--color-primary);
+}
+
+/* 深色模式下的卡片样式 */
+.dark-mode .glass-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* 深色模式下的表单样式 */
+.dark-mode .form-input {
+  background-color: var(--glass-bg-white-light);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.3);
+}
+
+/* 深色模式下的按钮样式 */
+.dark-mode .btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .btn-primary:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.dark-mode .btn-secondary {
+  background: var(--gradient-secondary);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dark-mode .btn-secondary:hover {
+  background: linear-gradient(135deg, rgba(168, 216, 234, 0.3), rgba(170, 150, 218, 0.25));
+}
+
+/* 深色模式下的文本选择样式 */
+.dark-mode ::selection {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+/* 深色模式下的滚动条样式 */
+.dark-mode ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark-mode ::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+.dark-mode ::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 4px;
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-dark);
+}
+
+/* 深色模式下的播放器样式 */
+.dark-mode .mini-player {
+  background: var(--glass-bg-white);
+  border-top: 1px solid var(--glass-border);
+}
+
+.dark-mode .player-controls {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .player-controls .control-btn:hover {
+  color: var(--color-primary);
+}
+
+/* 深色模式下的搜索框样式 */
+.dark-mode .search-input {
+  background-color: var(--glass-bg-white-light);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .search-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.3);
+}
+
+/* 深色模式下的社区帖子样式 */
+.dark-mode .post-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+}
+
+.dark-mode .post-content {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .post-meta {
+  color: var(--color-text-secondary);
+}
+
+/* 深色模式下的个人中心样式 */
+.dark-mode .profile-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+}
+
+.dark-mode .form-field label {
+  color: var(--color-text-primary);
+}
+
+/* 深色模式下的设置页面样式 */
+.dark-mode .settings-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+}
+
+.dark-mode .preview-container {
+  background-color: var(--color-white);
+}
+
+.dark-mode .preview-header {
+  background: var(--glass-bg-light);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 深色模式下的对话框样式 */
+.dark-mode .el-dialog {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+}
+
+.dark-mode .el-dialog__header {
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.dark-mode .el-dialog__title {
+  color: var(--color-text-primary);
+}
+
+/* 深色模式下的消息提示样式 */
+.dark-mode .el-message {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .el-message--success {
+  background: rgba(0, 184, 148, 0.1);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.dark-mode .el-message--warning {
+  background: rgba(253, 121, 168, 0.1);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.dark-mode .el-message--error {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* 深色模式下的表格样式 */
+.dark-mode .el-table {
+  background: var(--glass-bg-white);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .el-table__header-wrapper th {
+  background: var(--glass-bg-light);
+  border-bottom: 1px solid var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .el-table__body-wrapper tr {
+  background: var(--glass-bg-white);
+}
+
+.dark-mode .el-table__body-wrapper tr:hover {
+  background: var(--glass-bg-white-light);
+}
+
+.dark-mode .el-table__body-wrapper tr.el-table__row--striped {
+  background: var(--glass-bg-white-light);
+}
+
+/* 深色模式下的标签页样式 */
+.dark-mode .el-tabs__nav-wrap {
+  background: var(--glass-bg-white);
+}
+
+.dark-mode .el-tabs__item {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .el-tabs__item.is-active {
+  color: var(--color-primary);
+}
+
+.dark-mode .el-tabs__active-bar {
+  background-color: var(--color-primary);
+}
+
+/* 深色模式下的下拉选择器样式 */
+.dark-mode .el-select .el-input .el-input__inner {
+  background-color: var(--glass-bg-white-light);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .el-select-dropdown {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.dark-mode .el-select-dropdown__item {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .el-select-dropdown__item:hover {
+  background: var(--glass-bg-white-light);
+}
+
+.dark-mode .el-select-dropdown__item.selected {
+  background: rgba(108, 92, 231, 0.2);
+  color: var(--color-primary);
+}
+
+/* 深色模式下的推荐页面样式 */
+.dark-mode .recommend-container {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .recommend-header {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .main-recommend-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .brand-card:hover,
+.dark-mode .community-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .brand-name,
+.dark-mode .card-title {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .brand-description,
+.dark-mode .card-description {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .section-container {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .section-header {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .more-link {
+  color: var(--color-primary);
+}
+
+.dark-mode .more-link:hover {
+  color: var(--color-primary-dark);
+}
+
+.dark-mode .song-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .song-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .song-name {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .song-artist {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .duration,
+.dark-mode .play-count {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .new-release-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .new-release-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .release-name {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .release-category {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .price {
+  color: var(--color-primary);
+}
+
+.dark-mode .view-btn {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .view-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.dark-mode .event-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .event-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .event-title {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .event-time {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .event-description {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .event-stat {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .event-stat.liked {
+  color: var(--color-primary);
+}
+
+.dark-mode .event-btn {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .event-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.dark-mode .playlist-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .playlist-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .card-title {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .card-desc {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .user-card {
+  background: var(--glass-bg-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .user-card:hover {
+  box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+}
+
+.dark-mode .username {
+  color: var(--color-text-primary);
+}
+
+.dark-mode .follow-btn {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .follow-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.dark-mode .follow-btn.followed {
+  background-color: var(--glass-bg-white-light);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .follow-btn.followed:hover {
+  background-color: var(--color-error);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .community-btn {
+  background-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .community-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.dark-mode .data-status-message {
+  background: var(--glass-bg-white-light);
+  border: 1px solid var(--glass-border);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .data-status-message.warning {
+  background: rgba(253, 121, 168, 0.1);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.dark-mode .data-status-message.error {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.dark-mode .status-action-btn {
+  color: var(--color-primary);
+}
+
+.dark-mode .status-action-btn:hover {
+  color: var(--color-primary-dark);
+}
+
+.dark-mode .empty-songs,
+.dark-mode .empty-events {
+  color: var(--color-text-secondary);
+}
+
+.dark-mode .empty-hint {
+  color: var(--color-text-disabled);
+}
+
+/* 响应式设计 - 深色模式 */
+@media (max-width: 768px) {
+  .dark-mode .glass-card {
+    padding: 16px;
+  }
+
+  .dark-mode .btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}

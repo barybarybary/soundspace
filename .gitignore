@@ -33,10 +33,10 @@ build/
 ### VS Code ###
 .vscode/
 
-### 敏感配置（含密钥，不入库） ###
-src/main/resources/application.properties
-src/main/resources/application-*.properties
-src/main/resources/application-local.yml
+### 敏感配置（含密钥，不入库；深度无关，覆盖 backend/ 等子目录） ###
+**/application.properties
+**/application-*.properties
+**/application-local.yml
 .env
 
 ### 内部实现计划（不入公开仓库） ###
