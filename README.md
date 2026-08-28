@@ -4,19 +4,6 @@
 
 ![Java 17](https://img.shields.io/badge/Java-17-orange?logo=java) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-green?logo=spring) ![Vue](https://img.shields.io/badge/Vue-2.6-42b983?logo=vuedotjs) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479a1?logo=mysql) ![Redis](https://img.shields.io/badge/Redis-red?logo=redis) ![WebSocket](https://img.shields.io/badge/WebSocket-STOMP-lightgrey)
 
-## 📸 界面预览
-
-<div align="center">
-  <img src="screenshots/shot-1.png" width="49%" alt="界面 1"/>
-  <img src="screenshots/shot-2.png" width="49%" alt="界面 2"/>
-  <img src="screenshots/shot-3.png" width="49%" alt="界面 3"/>
-  <img src="screenshots/shot-4.png" width="49%" alt="界面 4"/>
-  <img src="screenshots/shot-5.png" width="49%" alt="界面 5"/>
-  <img src="screenshots/shot-6.png" width="49%" alt="界面 6"/>
-  <img src="screenshots/shot-7.png" width="49%" alt="界面 7"/>
-  <img src="screenshots/shot-8.png" width="49%" alt="界面 8"/>
-</div>
-
 ## ✨ 技术亮点
 
 **① 自研社区热度排序算法**
